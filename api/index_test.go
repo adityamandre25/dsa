@@ -34,7 +34,7 @@ func TestAllProgramEndpoints(t *testing.T) {
 			t.Errorf("GET %s: expected X-Content-Type-Options nosniff, got %q", path, got)
 		}
 
-		expected, err := os.ReadFile(filepath.Join("..", "programs", fmt.Sprintf("%d.go", i)))
+		expected, err := os.ReadFile(filepath.Join("programs", fmt.Sprintf("%d.go", i)))
 		if err != nil {
 			t.Fatalf("failed to read programs/%d.go: %v", i, err)
 		}

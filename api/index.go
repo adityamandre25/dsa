@@ -1,11 +1,13 @@
 package handler
 
 import (
+	"embed"
 	"fmt"
 	"net/http"
-
-	programserver "program-server"
 )
+
+//go:embed programs/*.go
+var embeddedPrograms embed.FS
 
 const cacheControlHeader = "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400"
 
@@ -13,7 +15,7 @@ var cachedPrograms [13][]byte
 
 func init() {
 	for i := 1; i <= 12; i++ {
-		data, err := programserver.Programs.ReadFile(fmt.Sprintf("programs/%d.go", i))
+		data, err := embeddedPrograms.ReadFile(fmt.Sprintf("programs/%d.go", i))
 		if err != nil {
 			panic(fmt.Sprintf("failed to read embedded program %d: %v", i, err))
 		}
