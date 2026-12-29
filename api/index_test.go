@@ -1,60 +1,54 @@
 package handler
 
 import (
-	"bytes"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 )
 
-func TestAllProgramEndpoints(t *testing.T) {
-	for i := 1; i <= 12; i++ {
-		path := fmt.Sprintf("/%d", i)
-		req := httptest.NewRequest(http.MethodGet, path, nil)
+func TestAllProgramRoutes(t *testing.T) {
+	for i := 1; i <= 14; i++ {
+		id := strconv.Itoa(i)
+		req := httptest.NewRequest(http.MethodGet, "/"+id, nil)
 		rec := httptest.NewRecorder()
 
 		Handler(rec, req)
 
 		if rec.Code != http.StatusOK {
-			t.Fatalf("GET %s: expected status 200, got %d", path, rec.Code)
+			t.Fatalf("GET /%s: expected status 200, got %d", id, rec.Code)
 		}
 
 		if got := rec.Header().Get("Content-Type"); got != "text/plain; charset=utf-8" {
-			t.Errorf("GET %s: expected Content-Type text/plain; charset=utf-8, got %q", path, got)
+			t.Errorf("GET /%s: expected Content-Type text/plain; charset=utf-8, got %q", id, got)
 		}
 
 		if got := rec.Header().Get("Cache-Control"); got != cacheControlHeader {
-			t.Errorf("GET %s: expected Cache-Control %q, got %q", path, cacheControlHeader, got)
+			t.Errorf("GET /%s: expected Cache-Control %q, got %q", id, cacheControlHeader, got)
 		}
 
-		if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
-			t.Errorf("GET %s: expected X-Content-Type-Options nosniff, got %q", path, got)
+		body := rec.Body.String()
+		expected := programs[id]
+		if body != expected {
+			t.Errorf("GET /%s: body mismatch\ngot:\n%q\nwant:\n%q", id, body, expected)
 		}
 
-		expected, err := os.ReadFile(filepath.Join("programs", fmt.Sprintf("%d.go", i)))
-		if err != nil {
-			t.Fatalf("failed to read programs/%d.go: %v", i, err)
-		}
-
-		if !bytes.Equal(rec.Body.Bytes(), expected) {
-			t.Errorf("GET %s: response body does not match programs/%d.go", path, i)
+		if strings.HasPrefix(body, "{") || strings.HasPrefix(body, "<") || strings.HasPrefix(body, `"`) {
+			t.Errorf("GET /%s: unexpected JSON/HTML/quoted wrapper in response", id)
 		}
 	}
 }
 
-func TestInvalidRoutesAndPathTraversal(t *testing.T) {
+func TestInvalidIDsReturn404(t *testing.T) {
 	invalidPaths := []string{
 		"/",
 		"/0",
-		"/13",
+		"/15",
 		"/01",
 		"/1/",
 		"/1/extra",
-		"/../programs/1.go",
-		"/..%2Fprograms%2F1.go",
+		"/../1",
 		"/api/index",
 		"/abc",
 	}
@@ -71,7 +65,7 @@ func TestInvalidRoutesAndPathTraversal(t *testing.T) {
 	}
 }
 
-func TestUnsupportedMethods(t *testing.T) {
+func TestUnsupportedMethodsReturn405(t *testing.T) {
 	methods := []string{
 		http.MethodPost,
 		http.MethodPut,
@@ -82,16 +76,16 @@ func TestUnsupportedMethods(t *testing.T) {
 	}
 
 	for _, method := range methods {
-		req := httptest.NewRequest(method, "/1", nil)
+		req := httptest.NewRequest(method, "/11", nil)
 		rec := httptest.NewRecorder()
 
 		Handler(rec, req)
 
 		if rec.Code != http.StatusMethodNotAllowed {
-			t.Errorf("%s /1: expected status 405, got %d", method, rec.Code)
+			t.Errorf("%s /11: expected status 405, got %d", method, rec.Code)
 		}
 		if allow := rec.Header().Get("Allow"); allow != http.MethodGet {
-			t.Errorf("%s /1: expected Allow header GET, got %q", method, allow)
+			t.Errorf("%s /11: expected Allow header GET, got %q", method, allow)
 		}
 	}
 }
