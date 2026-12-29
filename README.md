@@ -40,27 +40,27 @@ vercel --prod
 
 **Linux / macOS:**
 ```bash
-curl -s https://<domain>/11
+curl -s https://dsaz.vercel.app/11
 ```
 
 **Windows PowerShell:**
 ```powershell
-curl.exe -s https://<domain>/11
+curl.exe -s https://dsaz.vercel.app/11
 ```
 
 ### Copy a program directly to the clipboard
 
 **Windows PowerShell:**
 ```powershell
-curl.exe -s https://<domain>/11 | Set-Clipboard
+curl.exe -s https://dsaz.vercel.app/11 | Set-Clipboard
 ```
 
 **Linux:**
 ```bash
-curl -s https://<domain>/11 | xclip -selection clipboard
+curl -s https://dsaz.vercel.app/11 | xclip -selection clipboard
 ```
 
 **macOS:**
 ```bash
-curl -s https://<domain>/11 | pbcopy
+curl -s https://dsaz.vercel.app/11 | pbcopy
 ```
