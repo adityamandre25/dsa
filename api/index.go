@@ -46,7 +46,7 @@ int main() {
             printf("\nEmployee Found!\n");
             printf("EMPID     : %d\n", emp[i].emp_id);
             printf("Name   : %s\n", emp[i].emp_name);
-            printf("Salary : %.2f\n", emp[i].emp_name);
+            printf("Salary : %.2f\n", emp[i].emp_salary);
             found = 1;
             break;
         }
